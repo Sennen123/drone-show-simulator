@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🚁 星耀无人机表演模拟器 | Drone Show Simulator</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+</head>
+<body>
+    <!-- 启动画面 -->
+    <div id="splash-screen">
+        <div class="splash-content">
+            <div class="logo-animation">
+                <span class="drone-icon">🚁</span>
+                <div class="drones-formation">
+                    <span class="mini-drone">✦</span>
+                    <span class="mini-drone">✦</span>
+                    <span class="mini-drone">✦</span>
+                </div>
+            </div>
+            <h1>星耀无人机表演模拟器</h1>
+            <p class="subtitle">Starlight Drone Show Simulator</p>
+            <button id="start-btn" class="glow-btn">开始体验</button>
+            <p class="hint">点击开启您的专属空中盛宴</p>
+        </div>
+    </div>
+
+    <!-- 主应用界面 -->
+    <div id="app" class="hidden">
+        <!-- 顶部导航 -->
+        <header class="main-header">
+            <div class="logo">
+                <span>🚁</span>
+                <span>星耀无人机</span>
+            </div>
+            <nav class="main-nav">
+                <button class="nav-btn active" data-tab="editor">🎨 表演设计</button>
+                <button class="nav-btn" data-tab="preview">🎬 预览表演</button>
+                <button class="nav-btn" data-tab="gallery">🖼️ 图案库</button>
+            </nav>
+            <div class="header-actions">
+                <button id="music-toggle" class="icon-btn">🎵</button>
+                <button id="contact-btn" class="primary-btn">💼 预约表演</button>
+            </div>
+        </header>
+
+        <!-- 表演设计面板 -->
+        <div id="editor-panel" class="panel active">
+            <aside class="sidebar">
+                <!-- 架次配置 -->
+                <div class="config-section">
+                    <h3>📊 表演配置</h3>
+                    <div class="input-group">
+                        <label>无人机架次</label>
+                        <div class="drone-count-wrapper">
+                            <input type="range" id="drone-count" min="100" max="20000" value="500" step="100">
+                            <span id="drone-count-display" class="count-badge">500</span>
+                        </div>
+                        <div class="preset-buttons">
+                            <button class="preset-btn" data-count="300">300架</button>
+                            <button class="preset-btn" data-count="500">500架</button>
+                            <button class="preset-btn" data-count="1000">1000架</button>
+                            <button class="preset-btn" data-count="2000">2000架</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 幕次管理 -->
+                <div class="config-section">
+                    <h3>🎭 表演幕次 <span class="scene-counter">1/10</span></h3>
+                    <div class="scene-tabs">
+                        <button class="scene-tab active" data-scene="0">第1幕</button>
+                        <button class="scene-tab" data-scene="1">第2幕</button>
+                        <button class="scene-tab" data-scene="2">第3幕</button>
+                        <button class="scene-tab" data-scene="3">第4幕</button>
+                        <button class="scene-tab" data-scene="4">第5幕</button>
+                        <button class="scene-tab" data-scene="5">第6幕</button>
+                        <button class="scene-tab" data-scene="6">第7幕</button>
+                        <button class="scene-tab" data-scene="7">第8幕</button>
+                        <button class="scene-tab" data-scene="8">第9幕</button>
+                        <button class="scene-tab" data-scene="9">第10幕</button>
+                    </div>
+                    <div class="scene-controls">
+                        <button id="copy-scene" class="control-btn">📋 复制</button>
+                        <button id="paste-scene" class="control-btn">📄 粘贴</button>
+                        <button id="clear-scene" class="control-btn danger">🗑️ 清空</button>
+                    </div>
+                </div>
+
+                <!-- 灯光效果 -->
+                <div class="config-section">
+                    <h3>💡 灯光效果</h3>
+                    <div class="light-controls">
+                        <div class="color-picker-wrapper">
+                            <label>主色调</label>
+                            <input type="color" id="primary-color" value="#00ffff">
+                        </div>
+                        <div class="color-picker-wrapper">
+                            <label>辅助色</label>
+                            <input type="color" id="secondary-color" value="#ff00ff">
+                        </div>
+                        <div class="effect-select">
+                            <label>闪烁模式</label>
+                            <select id="blink-mode">
+                                <option value="solid">常亮</option>
+                                <option value="breathe">呼吸</option>
+                                <option value="blink">闪烁</option>
+                                <option value="gradient">渐变</option>
+                                <option value="rainbow">彩虹</option>
+                                <option value="wave">波浪</option>
+                            </select>
+                        </div>
+                        <div class="speed-control">
+                            <label>变换速度</label>
+                            <input type="range" id="effect-speed" min="1" max="10" value="5">
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- 主编辑区 -->
+            <main class="editor-main">
+                <!-- 图案预设区 -->
+                <div class="pattern-presets">
+                    <h4>📚 快速预设</h4>
+                    <div class="preset-categories">
+                        <div class="preset-category">
+                            <span class="category-label">文字</span>
+                            <div class="preset-grid">
+                                <button class="pattern-btn" data-pattern="text" data-value="LOVE">LOVE</button>
+                                <button class="pattern-btn" data-pattern="text" data-value="2026">2026</button>
+                                <button class="pattern-btn" data-pattern="text" data-value="福">福</button>
+                                <button class="pattern-btn" data-pattern="text" data-value="喜">喜</button>
+                                <button class="pattern-btn" data-pattern="text" data-value="龙">龙</button>
+                                <button class="pattern-btn" data-pattern="text" data-value="心">❤️</button>
+                            </div>
+                        </div>
+                        <div class="preset-category">
+                            <span class="category-label">图形</span>
+                            <div class="preset-grid">
+                                <button class="pattern-btn" data-pattern="shape" data-value="heart">❤️ 爱心</button>
+                                <button class="pattern-btn" data-pattern="shape" data-value="star">⭐ 星星</button>
+                                <button class="pattern-btn" data-pattern="shape" data-value="circle">⭕ 圆环</button>
+                                <button class="pattern-btn" data-pattern="shape" data-value="spiral">🌀 螺旋</button>
+                                <button class="pattern-btn" data-pattern="shape" data-value="grid">➕ 网格</button>
+                                <button class="pattern-btn" data-pattern="shape" data-value="wave">〰️ 波浪</button>
+                            </div>
+                        </div>
+                        <div class="preset-category">
+                            <span class="category-label">节日</span>
+                            <div class="preset-grid">
+                                <button class="pattern-btn" data-pattern="festival" data-value="firework">🎆 烟花</button>
+                                <button class="pattern-btn" data-pattern="festival" data-value="lantern">🏮 灯笼</button>
+                                <button class="pattern-btn" data-pattern="festival" data-value="moon">🌙 月亮</button>
+                                <button class="pattern-btn" data-pattern="festival" data-value="tree">🎄 圣诞树</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 画布编辑区 -->
+                <div class="canvas-editor">
+                    <div class="canvas-header">
+                        <h4>✏️ 自定义绘制</h4>
+                        <div class="canvas-tools">
+                            <button class="tool-btn active" data-tool="brush">🖌️ 画笔</button>
+                            <button class="tool-btn" data-tool="eraser">🧽 橡皮</button>
+                            <button class="tool-btn" data-tool="fill">🪣 填充</button>
+                            <button class="tool-btn" data-tool="select">🔲 框选</button>
+                        </div>
+                        <div class="brush-size">
+                            <label>画笔大小</label>
+                            <input type="range" id="brush-size" min="1" max="20" value="3">
+                        </div>
+                    </div>
+                    <div class="canvas-wrapper">
+                        <canvas id="pattern-canvas" width="400" height="400"></canvas>
+                        <div class="canvas-overlay">
+                            <button id="import-image" class="overlay-btn">📁 导入图片/线稿</button>
+                            <button id="import-3d" class="overlay-btn">🎲 导入3D模型</button>
+                            <input type="file" id="file-input" accept="image/*,.obj,.gltf,.glb" hidden>
+                        </div>
+                    </div>
+                    <div class="canvas-actions">
+                        <button id="undo" class="action-btn">↩️ 撤销</button>
+                        <button id="redo" class="action-btn">↪️ 重做</button>
+                        <button id="clear-canvas" class="action-btn danger">清空画布</button>
+                        <button id="apply-pattern" class="action-btn primary">应用图案</button>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- 预览面板 -->
+        <div id="preview-panel" class="panel">
+            <div class="preview-container">
+                <div id="three-canvas"></div>
+                <div class="preview-controls">
+                    <div class="playback-controls">
+                        <button id="play-btn" class="control-btn large">▶️ 播放</button>
+                        <button id="pause-btn" class="control-btn">⏸️</button>
+                        <button id="stop-btn" class="control-btn">⏹️</button>
+                        <div class="progress-bar">
+                            <div class="progress-fill"></div>
+                        </div>
+                        <span class="time-display">00:00 / 05:00</span>
+                    </div>
+                    <div class="view-controls">
+                        <button class="view-btn active" data-view="overview">全景</button>
+                        <button class="view-btn" data-view="follow">跟随</button>
+                        <button class="view-btn" data-view="ground">地面</button>
+                        <button class="view-btn" data-view="drone">无人机视角</button>
+                    </div>
+                    <div class="speed-controls">
+                        <label>播放速度</label>
+                        <input type="range" id="playback-speed" min="0.25" max="2" step="0.25" value="1">
+                        <span id="speed-display">1x</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 图案库面板 -->
+        <div id="gallery-panel" class="panel">
+            <div class="gallery-header">
+                <h2>🖼️ 图案库</h2>
+                <div class="gallery-filters">
+                    <button class="filter-btn active" data-filter="all">全部</button>
+                    <button class="filter-btn" data-filter="text">文字</button>
+                    <button class="filter-btn" data-filter="shape">图形</button>
+                    <button class="filter-btn" data-filter="festival">节日</button>
+                    <button class="filter-btn" data-filter="custom">自定义</button>
+                </div>
+            </div>
+            <div class="gallery-grid" id="gallery-grid">
+                <!-- 动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 预约弹窗 -->
+    <div id="contact-modal" class="modal hidden">
+        <div class="modal-content">
+            <button class="close-btn">&times;</button>
+            <h2>💼 预约无人机表演</h2>
+            <p class="modal-desc">填写以下信息，我们的专业团队将为您定制专属表演方案</p>
+            <form id="contact-form">
+                <div class="form-group">
+                    <label>您的姓名 *</label>
+                    <input type="text" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label>联系电话 *</label>
+                    <input type="tel" name="phone" required>
+                </div>
+                <div class="form-group">
+                    <label>公司名称</label>
+                    <input type="text" name="company">
+                </div>
+                <div class="form-group">
+                    <label>预计架次</label>
+                    <select name="drone-count">
+                        <option value="300-500">300-500架</option>
+                        <option value="500-1000">500-1000架</option>
+                        <option value="1000-2000">1000-2000架</option>
+                        <option value="2000+">2000架以上</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>活动日期</label>
+                    <input type="date" name="event-date">
+                </div>
+                <div class="form-group">
+                    <label>活动类型</label>
+                    <select name="event-type">
+                        <option value="corporate">企业活动</option>
+                        <option value="wedding">婚礼庆典</option>
+                        <option value="festival">节日庆典</option>
+                        <option value="product">产品发布</option>
+                        <option value="other">其他</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>备注需求</label>
+                    <textarea name="notes" rows="3"></textarea>
+                </div>
+                <button type="submit" class="submit-btn">提交预约</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 提示消息 -->
+    <div id="toast" class="toast hidden"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
